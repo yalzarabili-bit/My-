@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>المافيا: ليالي الظلّ</title>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* خط الديواني: ضع الملف diwani.woff2 بجانب هذا الملف (اختياري) */
+@font-face{font-family:'Diwani';src:url(diwani.woff2) format('woff2');font-display:swap}
+:root{--gold:#e0b04a;--wine:#7a1530;--txt:#f5ecd9;--panel:rgba(0,0,0,.5);--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:'Tajawal',system-ui,sans-serif;color:var(--txt);transition:background 1.2s;overflow:hidden;background:#0b0710;padding:var(--sat) 0 var(--sab)}
+body.night{background:radial-gradient(circle at 50% 0%,#2a1030 0%,#0b0710 60%)}
+body.day{background:radial-gradient(circle at 50% 0%,#e9b86a 0%,#6b3a22 70%)}
+.d,h1,h2,button{font-family:'Diwani','Aref Ruqaa','Lalezar',cursive}
+.scr{height:100%;display:flex;flex-direction:column;gap:8px;padding:8px 10px;max-width:640px;margin:auto}
+.scr[hidden],.ov[hidden]{display:none}
+h1{margin:0;font-size:32px;color:var(--gold);text-shadow:0 2px 8px #000;text-align:center}
+.cr{text-align:center;font-size:13px;opacity:.85}
+.box{background:var(--panel);border-radius:12px;padding:10px;text-align:center}
+input,select{width:100%;min-height:46px;margin:4px 0;border-radius:10px;border:1px solid var(--gold);background:#0006;color:#fff;font-size:17px;padding:0 10px;font-family:inherit}
+button{min-height:46px;padding:8px 14px;margin:4px;border-radius:12px;border:2px solid var(--gold);background:var(--wine);color:#fff;font-size:20px}
+button.alt{background:#0006}button:disabled{opacity:.4}
+.row{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pc{position:relative;background:var(--panel);border:2px solid #fff2;border-radius:12px;padding:5px 2px;text-align:center;font-size:13px;min-height:68px;transition:.3s}
+.pc svg{display:block;margin:0 auto 2px}
+.pc.me{border-color:var(--gold)}.pc.dead{opacity:.45;filter:grayscale(1)}
+.pc.sel{border-color:#fff;animation:pl 1s infinite;cursor:pointer}.pc.mine{background:var(--wine)}
+.pc .bd{position:absolute;top:-6px;left:-4px;background:var(--wine);border:1px solid var(--gold);border-radius:10px;min-width:20px;padding:0 5px;font-size:13px}
+@keyframes pl{50%{box-shadow:0 0 14px var(--gold)}}
+.chat{flex:1;min-height:80px;overflow:auto;background:var(--panel);border-radius:12px;padding:8px;font-size:14px;line-height:1.7}
+.chat .sys{color:var(--gold);font-weight:700}.chat .priv{color:#8fd3ff;font-weight:700}.chat .mafia{color:#ff8a8a}.chat .dead{opacity:.6}
+.pl{display:flex;align-items:center;gap:8px;padding:4px 6px;border-bottom:1px solid #fff2;text-align:right}.pl b{flex:1}
+#hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#ph{font-family:'Diwani','Aref Ruqaa',cursive;font-size:24px}
+.ov{position:fixed;inset:0;z-index:10;background:#000c;display:flex;align-items:center;justify-content:center;padding:var(--sat) 12px var(--sab)}
+.card{background:#1a0e1c;border:2px solid var(--gold);border-radius:16px;padding:18px;width:min(92vw,380px);max-height:92vh;overflow:auto;text-align:center}
+.card li{text-align:right;font-size:14px}.role{font-size:70px}
+#toast{position:fixed;top:calc(10px + var(--sat));left:50%;transform:translateX(-50%);background:var(--wine);border:1px solid var(--gold);border-radius:10px;padding:8px 14px;z-index:20;font-size:15px;max-width:90vw}
+#off{position:fixed;bottom:calc(6px + var(--sab));left:50%;transform:translateX(-50%);background:#a22;padding:4px 12px;border-radius:8px;z-index:20;font-size:13px}
+</style>
+</head>
+<body class="night">
+<section id="home" class="scr">
+<h1>ليالي الظلّ</h1><div class="cr d" style="font-size:20px">لعبة المافيا أونلاين</div><div class="cr">إعداد: ياسر الزرابيلي</div>
+<div class="box"><input id="nm" placeholder="اسمك المستعار" maxlength="14">
+<button id="bCreate" style="width:100%">إنشاء غرفة جديدة</button>
+<input id="rc" placeholder="رمز الغرفة (5 أحرف)" maxlength="5" style="text-transform:uppercase;text-align:center">
+<button class="alt" id="bJoin" style="width:100%">انضمام بالرمز</button></div>
+<div class="row"><button class="alt" id="bHow">طريقة اللعب</button><button class="alt" id="bAbout">حول اللعبة</button><button class="alt" id="bMute">🔊</button></div>
+</section>
+<section id="lobby" class="scr" hidden>
+<h1>غرفة الانتظار</h1><div class="cr">إعداد: ياسر الزرابيلي</div>
+<div class="box"><div class="d" style="font-size:30px;letter-spacing:6px" id="lc"></div>
+<div class="row"><button class="alt" id="bCopy">📋 نسخ الرابط</button><button class="alt" id="bWa">واتساب</button><button class="alt" id="bTg">تيليجرام</button><button class="alt" id="bSh">مشاركة</button></div></div>
+<div class="box" id="pls" style="max-height:30vh;overflow:auto;padding:4px"></div>
+<div class="box" id="hostc"></div>
+<div class="row"><button id="bReady">أنا جاهز</button><button id="bStart">ابدأ اللعبة</button><button class="alt" id="bLeave">خروج</button></div>
+<div class="chat" id="chat1"></div><div class="row" style="flex-wrap:nowrap"><input id="ci1" maxlength="200" placeholder="اكتب رسالة..."><button id="cs1">إرسال</button></div>
+</section>
+<section id="game" class="scr" hidden>
+<div id="hd"><div id="ph"></div><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="#fff3" stroke-width="4"/><circle id="ring" cx="22" cy="22" r="18" fill="none" stroke="#e0b04a" stroke-width="4" stroke-dasharray="113" transform="rotate(-90 22 22)"/><text id="tt" x="22" y="27" text-anchor="middle" font-size="13" fill="#fff">0</text></svg></div>
+<div id="grid"></div>
+<div class="box"><div id="gm" style="font-size:17px"></div><div id="gb" class="row"></div></div>
+<div class="chat" id="chat2"></div><div class="row" style="flex-wrap:nowrap"><input id="ci2" maxlength="200"><button id="cs2">إرسال</button></div>
+</section>
+<div id="role" class="ov" hidden><div class="card"><p>دورك في هذه الجولة</p><div class="role" id="rI"></div><h2 id="rN"></h2><p id="rD"></p></div></div>
+<div id="end" class="ov" hidden><div class="card"><h2 id="eT"></h2><ul id="eL"></ul><div class="cr">إعداد: ياسر الزرابيلي</div><button id="bAg">جولة جديدة</button><button class="alt" id="bLv">خروج</button></div></div>
+<div id="info" class="ov" hidden><div class="card"><h2 id="it"></h2><div id="ib"></div><button id="bX">إغلاق</button></div></div>
+<div id="off" hidden>جارٍ إعادة الاتصال...</div>
+<script>
+const $=id=>document.getElementById(id);
+const RN={mafia:'مافيا',citizen:'مواطن',doctor:'طبيب',detective:'محقق'},RI={mafia:'🔫',citizen:'🧑',doctor:'🩺',detective:'🔍'};
+const RD={mafia:'اتفق مع فريقك على اختيار ضحية كل ليلة، وانجُ من التصويت نهاراً.',citizen:'ابحث عن المافيا بالنقاش والتصويت.',doctor:'أنقذ لاعباً كل ليلة. لا تنقذ نفسك مرتين متتاليتين.',detective:'تحقق من انتماء لاعب كل ليلة.'};
+const PH={roles:'توزيع الأدوار',night:'🌙 الليل',dawn:'☀️ الفجر',day:'☀️ النقاش',vote:'🗳 التصويت',result:'⚖ النتيجة',end:'النهاية'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const tok=localStorage.tok||(localStorage.tok=Math.random().toString(36).slice(2)+Date.now().toString(36));
+let ws,S=null,chat=[],endAt=0,tot=1,muted=localStorage.mute==='1';
+$('nm').value=localStorage.nm||'';
+const urlRoom=(new URLSearchParams(location.search).get('room')||'').toUpperCase().slice(0,5);if(urlRoom)$('rc').value=urlRoom;
+// ===== صوت =====
+let ac;function tone(f,d,ty,dl){if(muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();setTimeout(()=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=ty||'sine';o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(t+d)},dl||0)}catch(e){}}
+function onPhase(p){if(p==='night')tone(110,1.2);else if(p==='dawn'){tone(660,.4);tone(880,.7,'sine',250)}else if(p==='vote')tone(520,.3,'square');else if(p==='end')tone(330,1,'triangle')}
+// ===== الاتصال =====
+function tx(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))}
+function wsUrl(){let h=location.host;if(!h){h=localStorage.srv||prompt('افتح اللعبة من عنوان الخادم. أو اكتبه هنا، مثال: 192.168.1.5:3000');if(!h)return null;h=h.replace(/^(https?|wss?):\/\//,'').replace(/\/.*$/,'');localStorage.srv=h}return(location.protocol==='https:'?'wss://':'ws://')+h}
+function conn(){const u=wsUrl();if(!u){$('off').textContent='افتح اللعبة من عنوان الخادم (http://...:3000) وليس من الملف مباشرة';$('off').hidden=false;return}ws=new WebSocket(u);
+ws.onopen=()=>{$('off').hidden=true;const r=localStorage.room||urlRoom;if(r&&localStorage.nm)tx({t:'join',room:r,name:localStorage.nm,token:tok})};
+ws.onmessage=e=>on(JSON.parse(e.data));ws.onclose=()=>{S=S;$('off').hidden=false;setTimeout(conn,2000)}}
+function toast(t){const d=document.createElement('div');d.id='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2500)}
+function on(m){if(m.t==='state'){const ph=S&&S.phase;if(m.phase==='roles'&&ph!=='roles')chat=[];S=m;localStorage.room=m.code;if(m.phase!==ph){onPhase(m.phase);endAt=Date.now()+m.left;tot=m.left||1}else if(m.left)endAt=Date.now()+m.left;render()}
+else if(m.t==='chat'){chat.push(m);if(chat.length>80)chat.shift();drawChat()}
+else if(m.t==='info'){chat.push({ch:'priv',text:m.text});drawChat();toast(m.text)}
+else if(m.t==='err'){toast(m.msg);if(m.code==='noroom'){localStorage.removeItem('room');S=null;render()}}}
+function name(){const n=$('nm').value.trim();if(!n){toast('اكتب اسمك أولاً');return null}localStorage.nm=n;return n}
+$('bCreate').onclick=()=>{const n=name();if(n)tx({t:'create',name:n,token:tok})};
+$('bJoin').onclick=()=>{const n=name(),r=$('rc').value.trim();if(n&&r)tx({t:'join',room:r,name:n,token:tok})};
+const leave=()=>{tx({t:'leave'});localStorage.removeItem('room');S=null;chat=[];history.replaceState(null,'',location.pathname);location.reload()};
+$('bLeave').onclick=$('bLv').onclick=leave;
+// ===== الرسم =====
+function av(i,n){const c=['#b3283d','#2d7d9a','#c98a1a','#5b8c3a','#7a4fa3','#c05a2d','#2f8f83','#8c5a3c'][i%8];return '<svg viewBox="0 0 40 40" width="34" height="34"><circle cx="20" cy="20" r="19" fill="'+c+'"/><text x="20" y="27" font-size="20" text-anchor="middle" fill="#fff">'+esc(n.slice(0,1))+'</text></svg>'}
+function render(){const g=!!S;$('home').hidden=g;$('lobby').hidden=!(g&&S.phase==='lobby');$('game').hidden=!(g&&S.phase!=='lobby');if(!g){$('role').hidden=$('end').hidden=true;return}
+document.body.className=(S.phase==='night'||S.phase==='roles'||S.phase==='lobby')?'night':'day';
+if(S.phase==='lobby')lobby();else game();
+const m=S.me;$('role').hidden=!(S.phase==='roles'&&m.role);if(!$('role').hidden){$('rI').textContent=RI[m.role];$('rN').textContent=RN[m.role];
+const mates=S.players.filter(p=>p.role==='mafia'&&p.id!==m.id).map(p=>p.name);$('rD').textContent=RD[m.role]+(m.role==='mafia'&&mates.length?' زملاؤك: '+mates.join('، '):'')}
+$('end').hidden=S.phase!=='end';if(S.phase==='end'){$('eT').textContent=S.winner==='mafia'?'🏆 فازت المافيا!':'🏆 فاز المواطنون!';
+$('eL').innerHTML=S.players.filter(p=>!p.spec).map(p=>'<li>'+RI[p.role]+' '+esc(p.name)+' — '+RN[p.role]+(p.alive?'':' (خرج)')+'</li>').join('');$('bAg').disabled=!m.host;$('bAg').textContent=m.host?'جولة جديدة':'بانتظار المضيف'}}
+function lobby(){const link=location.origin+'/?room='+S.code;$('lc').textContent=S.code;
+$('pls').innerHTML=S.players.map(p=>'<div class="pl">'+av(p.av,p.name)+'<b>'+esc(p.name)+(p.id===S.me.id?' (أنت)':'')+'</b><span>'+(p.host?'👑 ':'')+(p.bot?'🤖 ':'')+(p.spec?'👁 ':'')+(p.on?'':'📴 ')+(p.ready?'✅':'⏳')+'</span>'+(S.me.host&&!p.host?'<button class="alt" style="min-height:34px;font-size:14px" data-k="'+p.id+'">طرد</button>':'')+'</div>').join('');
+$('pls').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>tx({t:'kick',id:b.dataset.k}));
+const h=S.me.host,s=S.set,o=(v,l,a)=>'<option value="'+v+'"'+(a==v?' selected':'')+'>'+l+'</option>';
+$('hostc').innerHTML=h?'<div class="row"><button class="alt" id="bBot">🤖 أضف بوت</button></div><div class="row" style="flex-wrap:nowrap"><select id="sN">'+o(15,'ليل 15ث',s.night)+o(25,'ليل 25ث',s.night)+o(40,'ليل 40ث',s.night)+'</select><select id="sD">'+o(30,'نقاش 30ث',s.day)+o(60,'نقاش 60ث',s.day)+o(120,'نقاش 120ث',s.day)+'</select><select id="sV">'+o(20,'تصويت 20ث',s.vote)+o(30,'تصويت 30ث',s.vote)+o(60,'تصويت 60ث',s.vote)+'</select></div><label><input type="checkbox" id="sR" style="width:auto;min-height:0"'+(s.reveal?' checked':'')+'> إظهار دور من يخرج</label>':'<span class="cr">المضيف يتحكم بالإعدادات</span>';
+if(h){const u=()=>tx({t:'set',night:$('sN').value,day:$('sD').value,vote:$('sV').value,reveal:$('sR').checked});['sN','sD','sV','sR'].forEach(i=>$(i).onchange=u);$('bBot').onclick=()=>tx({t:'bot'})}
+const me=S.players.find(p=>p.id===S.me.id);$('bReady').textContent=me&&me.ready?'إلغاء الجاهزية':'أنا جاهز';$('bStart').hidden=!h;$('chat1').dataset.l=1;drawChat();setChat('ci1',S.me.ch)}
+function game(){const m=S.me;$('ph').textContent=(PH[S.phase]||'')+(S.day?' — '+S.day:'');
+$('grid').innerHTML='';S.players.filter(p=>!p.spec).forEach(p=>{const d=document.createElement('div'),can=m.targets.includes(p.id);
+d.className='pc'+(p.alive?'':' dead')+(p.id===m.id?' me':'')+(can?' sel':'')+((m.mine===p.id||m.vote===p.id)?' mine':'');
+d.innerHTML=av(p.av,p.name)+'<b>'+esc(p.name)+'</b><div>'+(p.role?RI[p.role]:'❔')+'</div>'+(p.v?'<span class="bd">'+p.v+'</span>':'');
+if(can)d.onclick=()=>tx({t:S.phase==='night'?'act':'vote',target:p.id});$('grid').appendChild(d)});
+const gb=$('gb');gb.innerHTML='';let msg='';const ph=S.phase;
+if(ph==='night'){msg=m.act==='kill'?'🔫 اختر ضحية الليلة':m.act==='save'?'🩺 من تنقذ؟':m.act==='check'?'🔍 من تريد التحقق منه؟':(m.alive?'😴 تنام المدينة...':'👁 تشاهد من الخارج')}
+else if(ph==='day'){msg='💬 ناقشوا من تشكّون به';if(m.alive){const b=document.createElement('button');b.className='alt';b.textContent='⏭ للتصويت ('+S.skips+')';b.onclick=()=>tx({t:'skip'});gb.appendChild(b)}}
+else if(ph==='vote'){msg=m.alive?(m.vote===undefined?'🗳 صوّت لإعدام لاعب':m.vote?'تم تسجيل صوتك ✓ (يمكنك تغييره)':'امتنعت عن التصويت'):'👁 تشاهد التصويت';
+if(m.alive){const b=document.createElement('button');b.className='alt';b.textContent='امتناع';b.onclick=()=>tx({t:'vote',target:null});gb.appendChild(b)}}
+else if(ph==='roles')msg='تُوزَّع الأدوار...';else msg=S.log[S.log.length-1]||'';
+$('gm').textContent=msg;drawChat();setChat('ci2',m.ch)}
+function setChat(id,ch){const i=$(id);i.disabled=!ch;i.placeholder=ch==='mafia'?'🔫 شات المافيا':ch==='dead'?'👻 شات الأموات':ch?'💬 اكتب رسالة...':'🔇 الشات مغلق الآن'}
+function drawChat(){['chat1','chat2'].forEach(id=>{const c=$(id);c.innerHTML='';chat.forEach(m=>{const d=document.createElement('div');d.className=m.ch==='all'?'':m.ch;d.textContent=(m.ch==='mafia'?'🔫 ':m.ch==='dead'?'👻 ':'')+(m.from?m.from+': ':'')+m.text;c.appendChild(d)});c.scrollTop=1e5})}
+['1','2'].forEach(k=>{const f=()=>{const i=$('ci'+k);if(i.value.trim()){tx({t:'chat',text:i.value});i.value=''}};$('cs'+k).onclick=f;$('ci'+k).onkeydown=e=>{if(e.key==='Enter')f()}});
+$('bReady').onclick=()=>tx({t:'ready'});$('bStart').onclick=()=>tx({t:'start'});$('bAg').onclick=()=>tx({t:'again'});
+// ===== مشاركة =====
+const link=()=>location.origin+'/?room='+S.code,txt=()=>'تعال العب معي المافيا! رمز الغرفة: '+S.code;
+$('bCopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(link()).then(()=>toast('تم نسخ الرابط'))};
+$('bWa').onclick=()=>open('https://wa.me/?text='+encodeURIComponent(txt()+'\n'+link()));
+$('bTg').onclick=()=>open('https://t.me/share/url?url='+encodeURIComponent(link())+'&text='+encodeURIComponent(txt()));
+$('bSh').onclick=()=>navigator.share?navigator.share({title:'المافيا',text:txt(),url:link()}).catch(()=>{}):$('bCopy').click();
+// ===== قوائم =====
+const info=(t,h)=>{$('it').textContent=t;$('ib').innerHTML=h;$('info').hidden=false};
+$('bHow').onclick=()=>info('طريقة اللعب','<ul><li>🔫 المافيا تقتل مواطناً كل ليلة.</li><li>🩺 الطبيب ينقذ لاعباً كل ليلة.</li><li>🔍 المحقق يكشف انتماء لاعب كل ليلة.</li><li>☀️ نهاراً يتناقش الجميع ثم يصوّتون لإعدام مشتبه به.</li><li>🏆 يفوز المواطنون بإقصاء كل المافيا، وتفوز المافيا حين يتساوى عددها مع البقية.</li><li>من 5 إلى 16 لاعباً.</li></ul>');
+$('bAbout').onclick=()=>info('ليالي الظلّ','<p>لعبة المافيا الجماعية أونلاين.</p><p class="d" style="font-size:22px">إعداد: ياسر الزرابيلي</p>');
+$('bX').onclick=()=>$('info').hidden=true;
+$('bMute').textContent=muted?'🔇':'🔊';$('bMute').onclick=()=>{muted=!muted;localStorage.mute=muted?'1':'0';$('bMute').textContent=muted?'🔇':'🔊'};
+// ===== المؤقت =====
+setInterval(()=>{if(!S||!endAt)return;const l=Math.max(0,endAt-Date.now());$('tt').textContent=S.phase==='end'||S.phase==='lobby'?'':Math.ceil(l/1000);$('ring').style.strokeDashoffset=113*(1-l/tot)},250);
+conn();
+</script>
+</body>
+</html>
